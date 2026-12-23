@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ movie.title }} | Movie Magic{% endblock %}
+
+{% block content %}
+<div style="margin-top:1.25rem;">
+  <a href="/" class="nav-link">← Back to All Movies</a>
+</div>
+
+<section class="detail-hero">
+  <img class="detail-poster" src="{{ movie.poster_url }}" alt="{{ movie.title }}" />
+  <div>
+    <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; margin-bottom:0.65rem;">
+      <span class="badge">{{ movie.certificate }}</span>
+      <span class="badge">{{ movie.genre }}</span>
+      <span class="badge">{{ movie.language }}</span>
+      <span class="badge" style="color:var(--accent-gold);">★ {{ movie.rating }} / 10</span>
+    </div>
+    <h1 style="font-size:2rem; margin-bottom:0.6rem;">{{ movie.title }}</h1>
+    <p class="movie-meta" style="margin-bottom:1rem;">
+      Duration: {{ movie.duration_mins }} mins • Release Date: {{ movie.release_date }}
+    </p>
+    <p style="margin-bottom:1rem; color: var(--text-primary);">{{ movie.synopsis }}</p>
+    <p class="movie-meta"><strong>Cast:</strong> {{ movie.cast }}</p>
+  </div>
+</section>
+
+<div class="section-header" style="flex-wrap:wrap; gap:1rem;">
+  <h2>Available Showtimes</h2>
+  <div style="display:flex; gap:0.75rem; align-items:center;">
+    <label for="show-city-filter" class="movie-meta">City:</label>
+    <select id="show-city-filter" class="form-control">
+      <option value="All">All Cities</option>
+      {% for c in movie.cities %}
+      <option value="{{ c }}">{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+<div id="shows-list" class="show-list">
+  <div class="empty-state">Loading showtimes...</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const movieId = "{{ movie.movie_id }}";
+  const listEl = document.getElementById('shows-list');
+  const citySelect = document.getElementById('show-city-filter');
+
+  const savedCity = MovieMagic.getSelectedCity();
+  if (savedCity && [...citySelect.options].some(o => o.value === savedCity)) {
+    citySelect.value = savedCity;
+  }
+
+  async function loadShows() {
+    const params = new URLSearchParams({ movie_id: movieId, city: citySelect.value });
+    try {
+      const data = await MovieMagic.api(`/api/shows?${params.toString()}`);
+      if (!data.shows.length) {
+        listEl.innerHTML = '<div class="empty-state">No shows scheduled in this city yet. Try selecting All Cities.</div>';
+        return;
+      }
+      listEl.innerHTML = data.shows.map(s => {
+        const available = (s.total_seats || 96) - (s.booked_seats || []).length;
+        return `
+          <div class="show-card">
+            <div>
+              <h3 style="font-size:1.1rem; margin-bottom:0.25rem;">${s.theatre_name}</h3>
+              <p class="movie-meta">${s.city} • ${s.screen_name} • ${s.show_date} at <strong>${s.show_time}</strong></p>
+              <p class="movie-meta" style="margin-top:0.25rem;">
+                Regular ₹${s.price_regular} | Premium ₹${s.price_premium} | VIP ₹${s.price_vip}
+              </p>
+            </div>
+            <div style="display:flex; align-items:center; gap:1rem;">
+              <span class="badge confirmed">${available} seats left</span>
+              <a href="/book/${s.show_id}" class="btn btn-primary">Select Seats</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    } catch (err) {
+      listEl.innerHTML = `<div class="empty-state">Error loading shows: ${err.message}</div>`;
+    }
+  }
+
+  citySelect.addEventListener('change', loadShows);
+  window.addEventListener('mm:cityChanged', (e) => {
+    if ([...citySelect.options].some(o => o.value === e.detail)) {
+      citySelect.value = e.detail;
+    } else {
+      citySelect.value = 'All';
+    }
+    loadShows();
+  });
+
+  loadShows();
+})();
+</script>
+{% endblock %}

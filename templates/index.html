@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Movie Magic | Now Showing{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="hero-tag">Instant Seat Selection &amp; SNS Ticket Pass</span>
+    <h1>Book Your Next Big Screen Experience in Seconds.</h1>
+    <p>
+      Skip the box-office queues. Browse movies across top cities, pick your exact seats on a live theatre map, and receive instant booking confirmation via Amazon SNS.
+    </p>
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+      <a href="#now-showing" class="btn btn-primary">Explore Now Showing</a>
+      <a href="/bookings" class="btn btn-secondary">View My Tickets</a>
+    </div>
+  </div>
+  <div class="hero-metrics">
+    <div class="metric-box">
+      <strong>5 Cities</strong>
+      <span>Mumbai, BLR, DEL, HYD, CHE</span>
+    </div>
+    <div class="metric-box">
+      <strong>96 Seats</strong>
+      <span>Live VIP, Premium &amp; Regular</span>
+    </div>
+    <div class="metric-box">
+      <strong>Instant</strong>
+      <span>DynamoDB + SNS Confirmation</span>
+    </div>
+  </div>
+</section>
+
+<section class="filter-bar" id="now-showing">
+  <div class="filter-group">
+    <input id="search-input" type="search" class="form-control search-input" placeholder="Search movies, genres, or cast..." />
+    <select id="genre-filter" class="form-control" aria-label="Filter by genre">
+      <option value="All">All Genres</option>
+      <option value="Sci-Fi">Sci-Fi</option>
+      <option value="Action">Action</option>
+      <option value="Drama">Drama</option>
+      <option value="Thriller">Thriller</option>
+      <option value="Animation">Animation</option>
+      <option value="Comedy">Comedy</option>
+    </select>
+    <select id="language-filter" class="form-control" aria-label="Filter by language">
+      <option value="All">All Languages</option>
+      <option value="English">English</option>
+      <option value="Hindi">Hindi</option>
+      <option value="Tamil">Tamil</option>
+      <option value="Telugu">Telugu</option>
+    </select>
+  </div>
+  <button id="reset-filters" class="btn btn-secondary btn-sm" type="button">Reset Filters</button>
+</section>
+
+<div class="section-header">
+  <h2>Now Showing</h2>
+  <span id="movie-count" class="movie-meta">Loading movies...</span>
+</div>
+
+<div id="movie-grid" class="movie-grid"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const grid = document.getElementById('movie-grid');
+  const countEl = document.getElementById('movie-count');
+  const searchInput = document.getElementById('search-input');
+  const genreFilter = document.getElementById('genre-filter');
+  const languageFilter = document.getElementById('language-filter');
+  const resetBtn = document.getElementById('reset-filters');
+
+  async function loadMovies() {
+    const city = MovieMagic.getSelectedCity();
+    const params = new URLSearchParams({
+      city: city || 'All',
+      genre: genreFilter.value,
+      language: languageFilter.value,
+      q: searchInput.value.trim(),
+    });
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Loading movies...</div>';
+    try {
+      const data = await MovieMagic.api(`/api/movies?${params.toString()}`);
+      countEl.textContent = `${data.count} movie${data.count === 1 ? '' : 's'} available`;
+      if (!data.movies.length) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No movies match your filters. Try another city or reset filters.</div>';
+        return;
+      }
+      grid.innerHTML = data.movies.map(m => `
+        <article class="movie-card">
+          <div class="movie-poster-wrap">
+            <img src="${m.poster_url}" alt="${m.title} Poster" loading="lazy" />
+            <span class="rating-pill">★ ${m.rating}</span>
+          </div>
+          <div class="movie-body">
+            <h3 class="movie-title">${m.title}</h3>
+            <p class="movie-meta">${m.genre} • ${m.language} • ${m.duration_mins} min</p>
+            <p class="movie-meta" style="font-size:0.78rem;">Cities: ${(m.cities || []).join(', ')}</p>
+            <div class="movie-footer">
+              <span class="badge">${m.certificate || 'UA'}</span>
+              <a href="/movie/${m.movie_id}" class="btn btn-primary btn-sm">Book Tickets</a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    } catch (err) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Failed to load movies: ${err.message}</div>`;
+    }
+  }
+
+  let debounceTimer;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(loadMovies, 220);
+  });
+  genreFilter.addEventListener('change', loadMovies);
+  languageFilter.addEventListener('change', loadMovies);
+  window.addEventListener('mm:cityChanged', loadMovies);
+
+  resetBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    genreFilter.value = 'All';
+    languageFilter.value = 'All';
+    const globalCity = document.getElementById('global-city-select');
+    if (globalCity) globalCity.value = 'All';
+    MovieMagic.setSelectedCity('All');
+    loadMovies();
+  });
+
+  loadMovies();
+})();
+</script>
+{% endblock %}

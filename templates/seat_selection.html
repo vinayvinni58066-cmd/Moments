@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}Select Seats | {{ movie.title if movie else 'Movie Magic' }}{% endblock %}
+
+{% block content %}
+<div style="margin-top:1.25rem;">
+  <a href="/movie/{{ show.movie_id }}" class="nav-link">← Back to Showtimes</a>
+</div>
+
+<div class="booking-layout">
+  <section class="seat-panel">
+    <div style="margin-bottom:1.25rem;">
+      <h1 style="font-size:1.5rem;">{{ movie.title if movie else 'Movie' }}</h1>
+      <p class="movie-meta">{{ show.theatre_name }} ({{ show.city }}) • {{ show.screen_name }} • {{ show.show_date }} at {{ show.show_time }}</p>
+    </div>
+
+    <div class="seat-legend">
+      <div class="legend-item">
+        <span class="seat-box-sample" style="background:var(--bg-elevated); border:1px solid rgba(255,255,255,0.2);"></span>
+        <span>Available</span>
+      </div>
+      <div class="legend-item">
+        <span class="seat-box-sample" style="background:var(--accent-green);"></span>
+        <span>Selected</span>
+      </div>
+      <div class="legend-item">
+        <span class="seat-box-sample" style="background:rgba(255,255,255,0.08);"></span>
+        <span>Booked</span>
+      </div>
+    </div>
+
+    <div class="cinema-screen-label">ALL EYES THIS WAY</div>
+    <div class="cinema-screen"></div>
+
+    <div id="seat-grid" class="seat-grid-wrapper"></div>
+  </section>
+
+  <aside class="summary-panel">
+    <h2 style="font-size:1.25rem; margin-bottom:1rem;">Booking Summary</h2>
+    <div class="summary-row">
+      <span>Selected Seats</span>
+      <strong id="selected-seats-text" style="color:var(--text-primary);">None</strong>
+    </div>
+    <div class="summary-row">
+      <span>Ticket Subtotal</span>
+      <span id="subtotal-text">₹0</span>
+    </div>
+    <div class="summary-row">
+      <span>Convenience Fee (₹{{ convenience_fee }}/seat)</span>
+      <span id="fee-text">₹0</span>
+    </div>
+    <div class="summary-row summary-total">
+      <span>Total Payable</span>
+      <span id="total-text" style="color:var(--accent-gold);">₹0</span>
+    </div>
+
+    {% if user %}
+    <div class="form-group" style="margin-top:1.25rem;">
+      <label for="notify-email">SNS Confirmation Email</label>
+      <input id="notify-email" type="email" class="form-control" value="{{ user.email }}" />
+    </div>
+    <button id="confirm-booking-btn" class="btn btn-primary" style="width:100%;" disabled>
+      Confirm &amp; Book Tickets
+    </button>
+    {% else %}
+    <div class="empty-state" style="padding:1.25rem; margin-top:1rem;">
+      <p style="margin-bottom:0.75rem;">Please sign in to lock seats and receive your SNS ticket confirmation.</p>
+      <a href="/login" class="btn btn-primary" style="width:100%;">Sign In to Book</a>
+    </div>
+    {% endif %}
+  </aside>
+</div>
+
+<div id="confirmation-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <span class="badge confirmed" style="margin-bottom:0.75rem;">BOOKING CONFIRMED</span>
+    <h2 style="margin-bottom:0.5rem;">Tickets Locked &amp; Confirmed!</h2>
+    <p class="movie-meta" style="margin-bottom:1rem;">Your booking has been stored and an SNS confirmation has been dispatched.</p>
+    <div id="modal-details" style="background:var(--bg-secondary); padding:1rem; border-radius:10px; font-size:0.9rem; margin-bottom:1.25rem;"></div>
+    <div style="display:flex; gap:0.75rem;">
+      <a href="/bookings" class="btn btn-primary" style="flex:1;">View My Bookings</a>
+      <a href="/" class="btn btn-secondary" style="flex:1;">Browse Movies</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const show = {{ show | tojson }};
+  const convenienceFee = {{ convenience_fee }};
+  const rows = ["A", "B", "C", "D", "E", "F", "G", "H"];
+  const seatsPerRow = 12;
+  const booked = new Set(show.booked_seats || []);
+  const selected = new Set();
+
+  const seatGrid = document.getElementById('seat-grid');
+  const selectedText = document.getElementById('selected-seats-text');
+  const subtotalText = document.getElementById('subtotal-text');
+  const feeText = document.getElementById('fee-text');
+  const totalText = document.getElementById('total-text');
+  const confirmBtn = document.getElementById('confirm-booking-btn');
+
+  function getTier(row) {
+    if (row === 'A' || row === 'B') return { name: 'vip', price: show.price_vip };
+    if (row === 'C' || row === 'D' || row === 'E') return { name: 'premium', price: show.price_premium };
+    return { name: 'regular', price: show.price_regular };
+  }
+
+  function renderSeats() {
+    let html = '';
+    rows.forEach((row) => {
+      if (row === 'A') html += `<div class="tier-divider">VIP Recliner — ₹${show.price_vip}</div>`;
+      if (row === 'C') html += `<div class="tier-divider">Premium — ₹${show.price_premium}</div>`;
+      if (row === 'F') html += `<div class="tier-divider">Regular — ₹${show.price_regular}</div>`;
+
+      const tier = getTier(row);
+      html += `<div class="seat-row"><span class="row-label">${row}</span>`;
+      for (let c = 1; c <= seatsPerRow; c++) {
+        if (c === 7) html += `<span class="seat-aisle"></span>`;
+        const seatId = `${row}${c}`;
+        const isBooked = booked.has(seatId);
+        const isSelected = selected.has(seatId);
+        html += `<button type="button"
+          class="seat-btn ${tier.name} ${isBooked ? 'booked' : ''} ${isSelected ? 'selected' : ''}"
+          data-seat="${seatId}"
+          ${isBooked ? 'disabled' : ''}
+          title="Seat ${seatId} (${tier.name.toUpperCase()} ₹${tier.price})">${c}</button>`;
+      }
+      html += `</div>`;
+    });
+    seatGrid.innerHTML = html;
+  }
+
+  function updateSummary() {
+    const list = Array.from(selected).sort();
+    if (!list.length) {
+      selectedText.textContent = 'None';
+      subtotalText.textContent = '₹0';
+      feeText.textContent = '₹0';
+      totalText.textContent = '₹0';
+      if (confirmBtn) confirmBtn.disabled = true;
+      return;
+    }
+    let subtotal = 0;
+    list.forEach((s) => {
+      subtotal += getTier(s[0]).price;
+    });
+    const fee = list.length * convenienceFee;
+    const total = subtotal + fee;
+    selectedText.textContent = list.join(', ');
+    subtotalText.textContent = `₹${subtotal}`;
+    feeText.textContent = `₹${fee}`;
+    totalText.textContent = `₹${total}`;
+    if (confirmBtn) confirmBtn.disabled = false;
+  }
+
+  seatGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.seat-btn');
+    if (!btn || btn.disabled) return;
+    const seatId = btn.dataset.seat;
+    if (selected.has(seatId)) {
+      selected.delete(seatId);
+      btn.classList.remove('selected');
+    } else {
+      if (selected.size >= 10) {
+        MovieMagic.showToast('You can select up to 10 seats per booking.', 'error');
+        return;
+      }
+      selected.add(seatId);
+      btn.classList.add('selected');
+    }
+    updateSummary();
+  });
+
+  if (confirmBtn) {
+    confirmBtn.addEventListener('click', async () => {
+      const emailInput = document.getElementById('notify-email');
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Processing Booking...';
+      try {
+        const res = await MovieMagic.api('/api/bookings', {
+          method: 'POST',
+          body: JSON.stringify({
+            show_id: show.show_id,
+            seats: Array.from(selected).sort(),
+            email: emailInput ? emailInput.value.trim() : '',
+          }),
+        });
+        const b = res.booking;
+        MovieMagic.showToast(res.message, 'success');
+        document.getElementById('modal-details').innerHTML = `
+          <p><strong>Booking ID:</strong> ${b.booking_id}</p>
+          <p><strong>Movie:</strong> ${b.movie_title}</p>
+          <p><strong>Theatre:</strong> ${b.theatre_name} (${b.city})</p>
+          <p><strong>Showtime:</strong> ${b.show_date} at ${b.show_time}</p>
+          <p><strong>Seats:</strong> ${b.seats.join(', ')}</p>
+          <p><strong>Total Paid:</strong> ₹${b.total_amount}</p>
+          <p><strong>SNS Message ID:</strong> <code>${b.sns_message_id}</code></p>
+        `;
+        document.getElementById('confirmation-modal').classList.add('open');
+      } catch (err) {
+        MovieMagic.showToast(err.message, 'error');
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = 'Confirm & Book Tickets';
+      }
+    });
+  }
+
+  renderSeats();
+  updateSummary();
+})();
+</script>
+{% endblock %}

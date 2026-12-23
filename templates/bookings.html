@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}My Bookings | Movie Magic{% endblock %}
+
+{% block content %}
+<div class="section-header" style="margin-top:1.75rem;">
+  <div>
+    <h1>My Bookings</h1>
+    <p class="movie-meta">View your digital tickets, SNS confirmation receipts, or cancel upcoming bookings.</p>
+  </div>
+  <a href="/" class="btn btn-primary btn-sm">Book Another Movie</a>
+</div>
+
+{% if not user %}
+<div class="empty-state" style="margin-bottom:3rem;">
+  <h3 style="margin-bottom:0.5rem;">Sign in to view your bookings</h3>
+  <p style="margin-bottom:1rem;">Access your confirmed tickets and SNS email notifications.</p>
+  <a href="/login" class="btn btn-primary">Sign In</a>
+</div>
+{% else %}
+<div id="bookings-list" style="margin-bottom:2.5rem;">
+  <div class="empty-state">Loading your bookings...</div>
+</div>
+
+<section class="card-panel" style="margin-bottom:3rem;">
+  <h2 style="font-size:1.15rem; margin-bottom:0.75rem;">Recent SNS Notifications</h2>
+  <div id="user-notifications" class="table-wrap">
+    <p class="movie-meta">Loading notification log...</p>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if user %}
+<script>
+(function () {
+  const listEl = document.getElementById('bookings-list');
+  const notesEl = document.getElementById('user-notifications');
+
+  async function loadBookings() {
+    try {
+      const data = await MovieMagic.api('/api/bookings');
+      if (!data.bookings.length) {
+        listEl.innerHTML = '<div class="empty-state">You have no bookings yet. Pick a movie to get started!</div>';
+        return;
+      }
+      listEl.innerHTML = data.bookings.map(b => `
+        <div class="ticket-card ${b.status === 'CANCELLED' ? 'cancelled' : ''}">
+          <div>
+            <div style="display:flex; gap:0.6rem; align-items:center; margin-bottom:0.35rem;">
+              <span class="badge ${b.status === 'CONFIRMED' ? 'confirmed' : 'cancelled'}">${b.status}</span>
+              <span class="movie-meta">Booking ID: <strong>${b.booking_id}</strong></span>
+            </div>
+            <h3 style="font-size:1.15rem; margin-bottom:0.2rem;">${b.movie_title}</h3>
+            <p class="movie-meta">${b.theatre_name} (${b.city}) • ${b.screen_name} • ${b.show_date} at ${b.show_time}</p>
+            <p class="movie-meta" style="margin-top:0.25rem;">
+              Seats: <strong style="color:var(--text-primary);">${(b.seats || []).join(', ')}</strong> • Total: <strong style="color:var(--accent-gold);">₹${b.total_amount}</strong>
+            </p>
+            <p class="movie-meta" style="font-size:0.76rem; margin-top:0.25rem;">
+              SNS Receipt: <code>${b.sns_message_id || 'N/A'}</code> (${b.user_email})
+            </p>
+          </div>
+          <div>
+            ${b.status === 'CONFIRMED'
+              ? `<button class="btn btn-danger btn-sm cancel-btn" data-id="${b.booking_id}">Cancel Booking</button>`
+              : `<span class="movie-meta">Cancelled</span>`
+            }
+          </div>
+        </div>
+      `).join('');
+    } catch (err) {
+      listEl.innerHTML = `<div class="empty-state">Error loading bookings: ${err.message}</div>`;
+    }
+  }
+
+  async function loadNotifications() {
+    try {
+      const data = await MovieMagic.api('/api/notifications');
+      if (!data.notifications.length) {
+        notesEl.innerHTML = '<p class="movie-meta">No SNS notifications recorded yet.</p>';
+        return;
+      }
+      notesEl.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Subject</th>
+              <th>Channel</th>
+              <th>Status</th>
+              <th>Message ID</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.notifications.map(n => `
+              <tr>
+                <td><span class="badge">${n.event_type}</span></td>
+                <td>${n.subject}</td>
+                <td>${n.channel}</td>
+                <td><span class="badge confirmed">${n.status}</span></td>
+                <td><code>${n.notification_id}</code></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    } catch (err) {
+      notesEl.innerHTML = `<p class="movie-meta">Could not load notifications: ${err.message}</p>`;
+    }
+  }
+
+  listEl.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.cancel-btn');
+    if (!btn) return;
+    const bookingId = btn.dataset.id;
+    btn.disabled = true;
+    btn.textContent = 'Cancelling...';
+    try {
+      const res = await MovieMagic.api(`/api/bookings/${bookingId}/cancel`, { method: 'POST' });
+      MovieMagic.showToast(res.message, 'success');
+      await Promise.all([loadBookings(), loadNotifications()]);
+    } catch (err) {
+      MovieMagic.showToast(err.message, 'error');
+      btn.disabled = false;
+      btn.textContent = 'Cancel Booking';
+    }
+  });
+
+  loadBookings();
+  loadNotifications();
+})();
+</script>
+{% endif %}
+{% endblock %}

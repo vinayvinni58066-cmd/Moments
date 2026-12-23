@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Admin Console | Movie Magic{% endblock %}
+
+{% block content %}
+<div class="section-header" style="margin-top:1.75rem;">
+  <div>
+    <h1>Theatre Admin Console</h1>
+    <p class="movie-meta">Manage movies, schedule showtimes, and monitor Amazon SNS notifications.</p>
+  </div>
+</div>
+
+{% if not user or user.role != 'admin' %}
+<div class="empty-state" style="margin-bottom:3rem;">
+  <h3 style="margin-bottom:0.5rem;">Admin Access Required</h3>
+  <p style="margin-bottom:1rem;">Sign in with an Admin account (e.g., Demo Admin on the Sign In page) to manage movies and shows.</p>
+  <a href="/login" class="btn btn-primary">Go to Sign In</a>
+</div>
+{% else %}
+<div class="admin-grid">
+  <section class="card-panel">
+    <h2 style="font-size:1.15rem; margin-bottom:1rem;">Add New Movie</h2>
+    <form id="add-movie-form">
+      <div class="form-group">
+        <label>Movie Title</label>
+        <input id="m-title" type="text" class="form-control" required placeholder="e.g., Solar Drift" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+        <div class="form-group">
+          <label>Genre</label>
+          <select id="m-genre" class="form-control">
+            <option>Sci-Fi</option>
+            <option>Action</option>
+            <option>Drama</option>
+            <option>Thriller</option>
+            <option>Animation</option>
+            <option>Comedy</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Language</label>
+          <select id="m-lang" class="form-control">
+            <option>English</option>
+            <option>Hindi</option>
+            <option>Tamil</option>
+            <option>Telugu</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+        <div class="form-group">
+          <label>Duration (mins)</label>
+          <input id="m-duration" type="number" class="form-control" value="135" min="60" max="240" required />
+        </div>
+        <div class="form-group">
+          <label>Rating (1-10)</label>
+          <input id="m-rating" type="number" step="0.1" class="form-control" value="8.5" min="1" max="10" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Synopsis</label>
+        <input id="m-synopsis" type="text" class="form-control" placeholder="Brief storyline..." />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Add Movie</button>
+    </form>
+  </section>
+
+  <section class="card-panel">
+    <h2 style="font-size:1.15rem; margin-bottom:1rem;">Schedule New Showtime</h2>
+    <form id="add-show-form">
+      <div class="form-group">
+        <label>Movie</label>
+        <select id="s-movie" class="form-control" required></select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+        <div class="form-group">
+          <label>Theatre Name</label>
+          <input id="s-theatre" type="text" class="form-control" required placeholder="PVR IMAX" />
+        </div>
+        <div class="form-group">
+          <label>City</label>
+          <select id="s-city" class="form-control">
+            <option>Bengaluru</option>
+            <option>Mumbai</option>
+            <option>Delhi</option>
+            <option>Hyderabad</option>
+            <option>Chennai</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+        <div class="form-group">
+          <label>Show Date</label>
+          <input id="s-date" type="date" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>Show Time</label>
+          <input id="s-time" type="time" class="form-control" value="19:30" required />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Schedule Show</button>
+    </form>
+  </section>
+</div>
+
+<section class="card-panel" style="margin-bottom:2rem;">
+  <h2 style="font-size:1.15rem; margin-bottom:0.85rem;">Movies Catalog</h2>
+  <div id="admin-movies-table" class="table-wrap"></div>
+</section>
+
+<section class="card-panel" style="margin-bottom:3rem;">
+  <h2 style="font-size:1.15rem; margin-bottom:0.85rem;">SNS Notification Dispatch Log</h2>
+  <div id="admin-notes-table" class="table-wrap"></div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if user and user.role == 'admin' %}
+<script>
+(function () {
+  const movieSelect = document.getElementById('s-movie');
+  const moviesTable = document.getElementById('admin-movies-table');
+  const notesTable = document.getElementById('admin-notes-table');
+  document.getElementById('s-date').valueAsDate = new Date();
+
+  async function refreshAdmin() {
+    const [mData, nData] = await Promise.all([
+      MovieMagic.api('/api/movies'),
+      MovieMagic.api('/api/notifications'),
+    ]);
+
+    movieSelect.innerHTML = mData.movies
+      .map(m => `<option value="${m.movie_id}">${m.title} (${m.language})</option>`)
+      .join('');
+
+    moviesTable.innerHTML = `
+      <table>
+        <thead>
+          <tr><th>Title</th><th>Genre</th><th>Language</th><th>Rating</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          ${mData.movies.map(m => `
+            <tr>
+              <td><strong>${m.title}</strong></td>
+              <td>${m.genre}</td>
+              <td>${m.language}</td>
+              <td>★ ${m.rating}</td>
+              <td><button class="btn btn-danger btn-sm del-movie" data-id="${m.movie_id}">Delete</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+
+    notesTable.innerHTML = nData.notifications.length ? `
+      <table>
+        <thead>
+          <tr><th>Event</th><th>Recipient</th><th>Subject</th><th>Channel</th><th>ID</th></tr>
+        </thead>
+        <tbody>
+          ${nData.notifications.map(n => `
+            <tr>
+              <td><span class="badge">${n.event_type}</span></td>
+              <td>${n.recipient_email}</td>
+              <td>${n.subject}</td>
+              <td>${n.channel}</td>
+              <td><code>${n.notification_id}</code></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    ` : '<p class="movie-meta">No notifications yet.</p>';
+  }
+
+  document.getElementById('add-movie-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const res = await MovieMagic.api('/api/movies', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: document.getElementById('m-title').value.trim(),
+          genre: document.getElementById('m-genre').value,
+          language: document.getElementById('m-lang').value,
+          duration_mins: Number(document.getElementById('m-duration').value),
+          rating: Number(document.getElementById('m-rating').value),
+          synopsis: document.getElementById('m-synopsis').value.trim(),
+        }),
+      });
+      MovieMagic.showToast(res.message, 'success');
+      e.target.reset();
+      refreshAdmin();
+    } catch (err) {
+      MovieMagic.showToast(err.message, 'error');
+    }
+  });
+
+  document.getElementById('add-show-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const res = await MovieMagic.api('/api/shows', {
+        method: 'POST',
+        body: JSON.stringify({
+          movie_id: movieSelect.value,
+          theatre_name: document.getElementById('s-theatre').value.trim(),
+          city: document.getElementById('s-city').value,
+          show_date: document.getElementById('s-date').value,
+          show_time: document.getElementById('s-time').value,
+        }),
+      });
+      MovieMagic.showToast(res.message, 'success');
+      refreshAdmin();
+    } catch (err) {
+      MovieMagic.showToast(err.message, 'error');
+    }
+  });
+
+  moviesTable.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.del-movie');
+    if (!btn) return;
+    try {
+      await MovieMagic.api(`/api/movies/${btn.dataset.id}`, { method: 'DELETE' });
+      MovieMagic.showToast('Movie deleted.', 'success');
+      refreshAdmin();
+    } catch (err) {
+      MovieMagic.showToast(err.message, 'error');
+    }
+  });
+
+  refreshAdmin();
+})();
+</script>
+{% endif %}
+{% endblock %}

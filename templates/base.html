@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Movie Magic | Smart Movie Ticket Booking{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-icon">🎬</span>
+        <span>Movie <span class="gold">Magic</span></span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">Movies</a>
+        <a href="/bookings" class="nav-link {% if request.path.startswith('/bookings') %}active{% endif %}">My Bookings</a>
+        {% if user and user.role == 'admin' %}
+        <a href="/admin" class="nav-link {% if request.path.startswith('/admin') %}active{% endif %}">Admin Console</a>
+        {% endif %}
+      </nav>
+
+      <div class="nav-actions">
+        <span class="mode-badge {{ app_mode }}" title="Storage & Notification Backend">
+          {% if app_mode == 'aws' %}AWS Cloud{% else %}Local Demo{% endif %}
+        </span>
+        <select id="global-city-select" class="city-select" aria-label="Select City">
+          <option value="All">All Cities</option>
+          <option value="Mumbai">Mumbai</option>
+          <option value="Bengaluru">Bengaluru</option>
+          <option value="Delhi">Delhi</option>
+          <option value="Hyderabad">Hyderabad</option>
+          <option value="Chennai">Chennai</option>
+        </select>
+
+        {% if user %}
+          <span class="nav-link" style="font-size:0.85rem; color: var(--text-primary);">Hi, {{ user.name.split()[0] }}</span>
+          <a href="/logout" class="btn btn-secondary btn-sm">Sign Out</a>
+        {% else %}
+          <a href="/login" class="btn btn-primary btn-sm">Sign In</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="flex: 1;">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <strong>Movie Magic</strong> — Smart Cloud Movie Ticket Booking • Flask + Amazon DynamoDB + Amazon SNS + EC2 IAM
+    </div>
+  </footer>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

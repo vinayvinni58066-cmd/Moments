@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e3c72"/>
+      <stop offset="100%" stop-color="#2a5298"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="560" fill="url(#bg)"/>
+  <circle cx="200" cy="200" r="85" fill="#f5c518" opacity="0.2"/>
+  <circle cx="200" cy="200" r="55" fill="#f5c518" opacity="0.35"/>
+  <path d="M80 340 Q200 280 320 340" stroke="#90e0ef" stroke-width="3" fill="none" opacity="0.7"/>
+  <path d="M60 365 Q200 305 340 365" stroke="#caf0f8" stroke-width="2" fill="none" opacity="0.5"/>
+  <text x="200" y="435" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="28" font-weight="700" letter-spacing="1">ECHOES OF</text>
+  <text x="200" y="472" text-anchor="middle" fill="#f5c518" font-family="Georgia, serif" font-size="30" font-weight="700" letter-spacing="2">MONSOON</text>
+  <text x="200" y="515" text-anchor="middle" fill="#e2e8f0" font-family="sans-serif" font-size="12" letter-spacing="3">HINDI • DRAMA</text>
+</svg>

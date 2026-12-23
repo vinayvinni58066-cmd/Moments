@@ -1,0 +1,386 @@
+{
+  "users": [
+    {
+      "user_id": "usr-demo-user",
+      "name": "Alex Rivera",
+      "email": "alex@moviemagic.io",
+      "phone": "+91-9876543210",
+      "city": "Bengaluru",
+      "role": "user",
+      "password_hash": "scrypt:32768:8:1$FRQ20arDhR063k2I$d8e9341b132ef42d9ae0b26508759170d1777020e95f895cc6df942ba0aeb98c80d568671b30439ddbe6c3ac7d9c87f1d97fe68bef5dd3c9b9e66a0d4264fc25",
+      "created_at": "2026-12-23T05:25:10.638741+00:00"
+    },
+    {
+      "user_id": "usr-demo-admin",
+      "name": "Priya Nair (Admin)",
+      "email": "admin@moviemagic.io",
+      "phone": "+91-9811122233",
+      "city": "Mumbai",
+      "role": "admin",
+      "password_hash": "scrypt:32768:8:1$c3eXrnINPx3xjWL3$eee2921f41ac1c097437d5ce695fd441edbd70fb4e67fd74a9770b466db03153603e97c9e87a78ebc1bc45507ceb4c9dc1cc2e19e6804f98e0bf1ba3d5b36869",
+      "created_at": "2026-12-23T05:25:10.717550+00:00"
+    }
+  ],
+  "movies": [
+    {
+      "movie_id": "mov-interstellar-odyssey",
+      "title": "Interstellar Odyssey",
+      "genre": "Sci-Fi",
+      "language": "English",
+      "duration_mins": 164,
+      "rating": 9.1,
+      "certificate": "UA",
+      "release_date": "2026-12-11",
+      "poster_url": "/static/images/poster_scifi.svg",
+      "synopsis": "When Earth's orbital relay begins to fail, a crew of astrophysicists pilots an experimental wormhole craft across uncharted galaxies to secure humanity's next home.",
+      "cast": "Aarav Mehta, Elena Vance, Marcus Sterling, Mei Lin",
+      "cities": [
+        "Mumbai",
+        "Bengaluru",
+        "Delhi",
+        "Hyderabad",
+        "Chennai"
+      ],
+      "featured": true
+    },
+    {
+      "movie_id": "mov-neon-horizon",
+      "title": "Neon Horizon",
+      "genre": "Action",
+      "language": "English",
+      "duration_mins": 138,
+      "rating": 8.6,
+      "certificate": "UA",
+      "release_date": "2026-12-18",
+      "poster_url": "/static/images/poster_action.svg",
+      "synopsis": "An ex-cybersecurity operative races through rain-soaked Neo-Mumbai to stop a rogue syndicate from hijacking the city's autonomous transit grid.",
+      "cast": "Kabir Kapoor, Zoe Saldana-Cruz, Vikram Rao",
+      "cities": [
+        "Mumbai",
+        "Bengaluru",
+        "Delhi",
+        "Hyderabad"
+      ],
+      "featured": true
+    },
+    {
+      "movie_id": "mov-echoes-monsoon",
+      "title": "Echoes of Monsoon",
+      "genre": "Drama",
+      "language": "Hindi",
+      "duration_mins": 145,
+      "rating": 8.8,
+      "certificate": "U",
+      "release_date": "2026-12-04",
+      "poster_url": "/static/images/poster_drama.svg",
+      "synopsis": "Across three rainy seasons in coastal Konkan, a classically trained violinist and an architect rebuild a heritage theatre and rediscover their shared past.",
+      "cast": "Rohan Deshmukh, Ananya Sen, Naseer Khan",
+      "cities": [
+        "Mumbai",
+        "Delhi",
+        "Bengaluru"
+      ],
+      "featured": false
+    },
+    {
+      "movie_id": "mov-midnight-heist",
+      "title": "The Midnight Heist",
+      "genre": "Thriller",
+      "language": "Hindi",
+      "duration_mins": 132,
+      "rating": 8.4,
+      "certificate": "UA",
+      "release_date": "2026-12-15",
+      "poster_url": "/static/images/poster_thriller.svg",
+      "synopsis": "Inside a locked reserve vault during a city-wide blackout, four strangers realize their flawless heist was orchestrated by someone already inside the room.",
+      "cast": "Siddharth Verma, Tara Malhotra, Arjun Bose",
+      "cities": [
+        "Mumbai",
+        "Bengaluru",
+        "Delhi",
+        "Hyderabad",
+        "Chennai"
+      ],
+      "featured": true
+    },
+    {
+      "movie_id": "mov-cybernetic-dawn",
+      "title": "Cybernetic Dawn",
+      "genre": "Animation",
+      "language": "Tamil",
+      "duration_mins": 118,
+      "rating": 8.9,
+      "certificate": "U",
+      "release_date": "2026-12-20",
+      "poster_url": "/static/images/poster_animation.svg",
+      "synopsis": "A curious maintenance bot in a floating solar city teams up with a young inventor to restore the lost melody that powers their skyward turbines.",
+      "cast": "Karthik Subramanian, Nithya Menon, Prakash Raj",
+      "cities": [
+        "Chennai",
+        "Bengaluru",
+        "Hyderabad"
+      ],
+      "featured": false
+    },
+    {
+      "movie_id": "mov-laugh-track",
+      "title": "Laugh Track",
+      "genre": "Comedy",
+      "language": "Telugu",
+      "duration_mins": 126,
+      "rating": 8.2,
+      "certificate": "U",
+      "release_date": "2026-12-12",
+      "poster_url": "/static/images/poster_comedy.svg",
+      "synopsis": "Two rival wedding planners accidentally book the exact same palace for two rival families, sparking a weekend of hilarious disguises and chaos.",
+      "cast": "Vijay Krishna, Rashmika Rao, Vennela Kishore",
+      "cities": [
+        "Hyderabad",
+        "Bengaluru",
+        "Chennai"
+      ],
+      "featured": false
+    }
+  ],
+  "shows": [
+    {
+      "show_id": "shw-101",
+      "movie_id": "mov-interstellar-odyssey",
+      "theatre_name": "PVR IMAX Vega City",
+      "city": "Bengaluru",
+      "screen_name": "IMAX Laser 1",
+      "show_date": "2026-12-23",
+      "show_time": "18:30",
+      "price_regular": 260,
+      "price_premium": 380,
+      "price_vip": 550,
+      "booked_seats": [
+        "A5",
+        "A6",
+        "C4",
+        "C5",
+        "D7",
+        "D8",
+        "F1"
+      ],
+      "total_seats": 96
+    },
+    {
+      "show_id": "shw-102",
+      "movie_id": "mov-interstellar-odyssey",
+      "theatre_name": "INOX Garuda Mall",
+      "city": "Bengaluru",
+      "screen_name": "Insignia 2",
+      "show_date": "2026-12-23",
+      "show_time": "21:15",
+      "price_regular": 240,
+      "price_premium": 350,
+      "price_vip": 500,
+      "booked_seats": [
+        "B3",
+        "B4",
+        "E6",
+        "E7"
+      ],
+      "total_seats": 96
+    },
+    {
+      "show_id": "shw-103",
+      "movie_id": "mov-interstellar-odyssey",
+      "theatre_name": "PVR ICON Phoenix",
+      "city": "Mumbai",
+      "screen_name": "IMAX 1",
+      "show_date": "2026-12-23",
+      "show_time": "19:00",
+      "price_regular": 290,
+      "price_premium": 420,
+      "price_vip": 600,
+      "booked_seats": [
+        "A1",
+        "A2",
+        "D5",
+        "D6"
+      ],
+      "total_seats": 96
+    },
+    {
+      "show_id": "shw-104",
+      "movie_id": "mov-interstellar-odyssey",
+      "theatre_name": "PVR Director's Cut",
+      "city": "Delhi",
+      "screen_name": "Audi 1",
+      "show_date": "2026-12-24",
+      "show_time": "20:00",
+      "price_regular": 280,
+      "price_premium": 400,
+      "price_vip": 580,
+      "booked_seats": [
+        "C6",
+        "C7"
+      ],
+      "total_seats": 96
+    },
+    {
+      "show_id": "shw-201",
+      "movie_id": "mov-neon-horizon",
+      "theatre_name": "Cinepolis Orion",
+      "city": "Bengaluru",
+      "screen_name": "4DX Screen",
+      "show_date": "2026-12-23",
+      "show_time": "17:45",
+      "price_regular": 250,
+      "price_premium": 360,
+      "price_vip": 520,
+      "booked_seats": [
+        "C3",
+        "C4",
+        "F5",
+        "F6"
+      ],
+      "total_seats": 96
+    },
+    {
+      "show_id": "shw-202",
+      "movie_id": "mov-neon-horizon",
+      "theatre_name": "INOX Nariman Point",
+      "city": "Mumbai",
+      "screen_name": "Laserplex 3",
+      "show_date": "2026-12-24",
+      "show_time": "20:30",
+      "price_regular": 270,
+      "price_premium": 390,
+      "price_vip": 560,
+      "booked_seats": [
+        "B5",
+        "B6"
+      ],
+      "total_seats": 96
+    },
+    {
+      "show_id": "shw-301",
+      "movie_id": "mov-echoes-monsoon",
+      "theatre_name": "PVR Juhu",
+      "city": "Mumbai",
+      "screen_name": "Audi 2",
+      "show_date": "2026-12-23",
+      "show_time": "16:15",
+      "price_regular": 220,
+      "price_premium": 320,
+      "price_vip": 460,
+      "booked_seats": [
+        "D4",
+        "D5"
+      ],
+      "total_seats": 96
+    },
+    {
+      "show_id": "shw-401",
+      "movie_id": "mov-midnight-heist",
+      "theatre_name": "PVR Forum Nexus",
+      "city": "Bengaluru",
+      "screen_name": "Gold Class",
+      "show_date": "2026-12-24",
+      "show_time": "21:45",
+      "price_regular": 240,
+      "price_premium": 350,
+      "price_vip": 510,
+      "booked_seats": [
+        "A4",
+        "A5",
+        "E8"
+      ],
+      "total_seats": 96
+    },
+    {
+      "show_id": "shw-402",
+      "movie_id": "mov-midnight-heist",
+      "theatre_name": "AMB Cinemas",
+      "city": "Hyderabad",
+      "screen_name": "Screen 1",
+      "show_date": "2026-12-23",
+      "show_time": "19:30",
+      "price_regular": 210,
+      "price_premium": 310,
+      "price_vip": 450,
+      "booked_seats": [
+        "C8",
+        "C9"
+      ],
+      "total_seats": 96
+    },
+    {
+      "show_id": "shw-501",
+      "movie_id": "mov-cybernetic-dawn",
+      "theatre_name": "Sathyam Cinemas",
+      "city": "Chennai",
+      "screen_name": "Main Screen",
+      "show_date": "2026-12-23",
+      "show_time": "15:30",
+      "price_regular": 190,
+      "price_premium": 280,
+      "price_vip": 420,
+      "booked_seats": [
+        "B1",
+        "B2",
+        "D3"
+      ],
+      "total_seats": 96
+    },
+    {
+      "show_id": "shw-601",
+      "movie_id": "mov-laugh-track",
+      "theatre_name": "Prasads Multiplex",
+      "city": "Hyderabad",
+      "screen_name": "Audi 4",
+      "show_date": "2026-12-25",
+      "show_time": "18:00",
+      "price_regular": 200,
+      "price_premium": 290,
+      "price_vip": 430,
+      "booked_seats": [
+        "F3",
+        "F4"
+      ],
+      "total_seats": 96
+    }
+  ],
+  "bookings": [
+    {
+      "booking_id": "MM-842910",
+      "user_id": "usr-demo-user",
+      "user_email": "alex@moviemagic.io",
+      "user_name": "Alex Rivera",
+      "show_id": "shw-101",
+      "movie_id": "mov-interstellar-odyssey",
+      "movie_title": "Interstellar Odyssey",
+      "theatre_name": "PVR IMAX Vega City",
+      "screen_name": "IMAX Laser 1",
+      "city": "Bengaluru",
+      "show_date": "2026-12-23",
+      "show_time": "18:30",
+      "seats": [
+        "C4",
+        "C5"
+      ],
+      "ticket_subtotal": 760,
+      "convenience_fee": 60,
+      "total_amount": 820,
+      "status": "CONFIRMED",
+      "sns_message_id": "sim-sns-init-842910",
+      "created_at": "2026-12-23T05:25:10.717550+00:00",
+      "updated_at": "2026-12-23T05:25:10.717550+00:00"
+    }
+  ],
+  "notifications": [
+    {
+      "notification_id": "sim-sns-init-842910",
+      "event_type": "BOOKING_CONFIRMED",
+      "recipient_email": "alex@moviemagic.io",
+      "subject": "Movie Magic Booking Confirmed: Interstellar Odyssey (MM-842910)",
+      "message": "Hi Alex Rivera, your booking MM-842910 for Interstellar Odyssey at PVR IMAX Vega City (Bengaluru) on 2026-12-23 at 18:30 is CONFIRMED. Seats: C4, C5. Total Paid: Rs. 820.",
+      "channel": "LOCAL_SNS_SIMULATION",
+      "status": "DELIVERED",
+      "timestamp": "2026-12-23T05:25:10.717550+00:00"
+    }
+  ]
+}

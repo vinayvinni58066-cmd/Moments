@@ -1,0 +1,34 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "MovieMagicDynamoDBAccess",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:Scan",
+        "dynamodb:Query",
+        "dynamodb:DescribeTable"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:*:*:table/MovieMagic_Users",
+        "arn:aws:dynamodb:*:*:table/MovieMagic_Users/index/*",
+        "arn:aws:dynamodb:*:*:table/MovieMagic_Movies",
+        "arn:aws:dynamodb:*:*:table/MovieMagic_Shows",
+        "arn:aws:dynamodb:*:*:table/MovieMagic_Bookings"
+      ]
+    },
+    {
+      "Sid": "MovieMagicSNSPublish",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish",
+        "sns:GetTopicAttributes"
+      ],
+      "Resource": "arn:aws:sns:*:*:MovieMagicNotifications"
+    }
+  ]
+}
